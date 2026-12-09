@@ -26,7 +26,7 @@ el veredicto del consejo con un informe PDF.
 ## Qué necesitas
 
 - **Claude Code** (incluido en los planes de pago de Claude, desde Pro).
-- **Python 3.9 o posterior** y la librería `yfinance`.
+- **Python 3.9 o posterior** y la librería `yfinance` (en un entorno propio de la skill, paso 3).
 - Para el PDF: **Chrome, Edge, Brave o Chromium**. Sin ninguno, deja un HTML que puedes imprimir como PDF.
 - No hace falta ninguna clave ni cuenta de datos.
 
@@ -46,31 +46,36 @@ La carpeta que copias tiene que llamarse exactamente `inversores-legendarios` y 
 - **Windows:** pega la carpeta en `C:\Users\TU_USUARIO\.claude\skills\` (créala si no existe).
 - **Linux:** `~/.claude/skills/`.
 
-### 3. Instala Python y yfinance
-Comprueba Python:
+### 3. Crea el entorno de Python de la skill (recomendado)
+Así yfinance se instala solo para la skill y no toca las librerías que ya tengas:
 
 ```bash
-python3 --version
+python3 -m venv ~/.claude/skills/inversores-legendarios/.venv
 ```
-
-- **Mac:** si no lo tienes, el sistema te ofrece instalar las herramientas de desarrollo: acepta.
-- **Windows:** instálalo desde [python.org](https://www.python.org/downloads/) marcando «Add python.exe to PATH».
-  En Windows el comando puede ser `python` o `py` en lugar de `python3`.
-
-Instala la librería:
-
 ```bash
-python3 -m pip install -r ~/.claude/skills/inversores-legendarios/requirements.txt
+~/.claude/skills/inversores-legendarios/.venv/bin/pip install -r ~/.claude/skills/inversores-legendarios/requirements.txt
 ```
+
+La skill usa ese entorno si existe; si no, usa `python3`. En Windows la ruta es `.venv\Scripts\python.exe`.
 
 ### 4. Comprueba que funciona
 
 ```bash
-cd ~/.claude/skills/inversores-legendarios && python3 -m unittest discover tests
+cd ~/.claude/skills/inversores-legendarios && .venv/bin/python -m unittest discover tests
 ```
 
 Tiene que acabar en `OK`. Después abre Claude Code y escribe `/skills`: debe aparecer `inversores-legendarios`.
 Si no aparece, cierra Claude Code y vuelve a abrirlo.
+
+### 5. Criba sin gastar uso de Claude (opcional)
+Revisa muchas empresas solo con Python y elige cuáles analizar a fondo:
+
+```bash
+mkdir -p ~/Bolsa && cd ~/Bolsa && ~/.claude/skills/inversores-legendarios/.venv/bin/python ~/.claude/skills/inversores-legendarios/scripts/cribar.py ITX.MC SAN.MC IBE.MC ASML.AS NVDA
+```
+
+Enseña PER, P/VC, ROE, deuda, caja libre, precio frente al valor y cuántos criterios cumple cada grupo de
+inversores, y guarda la tabla en `analisis/criba-FECHA.csv`. Contar criterios no es el veredicto del consejo.
 
 ## Uso
 
@@ -124,7 +129,8 @@ inversores-legendarios/
 │   ├── datos.py             descarga de Yahoo Finance → datos.json
 │   ├── metricas.py          métricas, valoración y checklist → metricas.json (acepta --ajustes)
 │   ├── consejo.py           valida los votos, marcador y nota → consejo.json
-│   └── informe.py           informe HTML y PDF (una empresa o la comparación de dos)
+│   ├── informe.py           informe HTML y PDF (una empresa o la comparación de dos)
+│   └── cribar.py            criba de muchas empresas sin agentes → tabla y CSV
 └── tests/test_metricas.py   pruebas de las fórmulas
 ```
 

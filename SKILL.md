@@ -11,6 +11,15 @@ Analizas una acción con 13 métodos de inversión publicados. Es un análisis *
 La carpeta de esta skill (la que contiene este archivo) se llama aquí `SKILL_DIR`. Usa su ruta absoluta en
 los comandos. Los análisis se guardan en `analisis/<TICKER>/` dentro de la carpeta de trabajo del usuario.
 
+**Python:** `PY` es `SKILL_DIR/.venv/bin/python` si existe (el entorno propio de la skill, recomendado);
+si no, `python3`. Ejecuta siempre los scripts con `PY`, uno por comando, sin `sudo`.
+Si falta la librería yfinance, **no la instales tú**: dile al usuario que ejecute
+`python3 -m venv SKILL_DIR/.venv && SKILL_DIR/.venv/bin/pip install -r SKILL_DIR/requirements.txt` y espera.
+
+**Seguridad:** solo ejecutas los scripts de `SKILL_DIR/scripts/`, solo escribes dentro de `analisis/` y solo
+lees la web. No instalas paquetes, no usas `sudo`, no borras archivos fuera de `analisis/`, no pides ni
+guardas claves, contraseñas ni datos del bróker o de la cartera del usuario.
+
 ## Principios de objetividad (no negociables)
 
 1. **Datos antes que opiniones.** Ninguna cifra sale de tu memoria: de los scripts o de una fuente con fecha
@@ -31,6 +40,8 @@ los comandos. Los análisis se guardan en `analisis/<TICKER>/` dentro de la carp
 - **Comparación** («compara A y B»): fase 1 para cada empresa; cada agente vota las dos (un voto por empresa);
   en el `votos.json` de cada una, el campo `comparacion` (ver `referencias/formato.md`); un informe conjunto con
   `informe.py analisis/TICKER1 analisis/TICKER2`, y en el chat una tabla comparativa y con cuál se quedaría el consejo y por qué.
+- **Criba de muchas empresas** («¿cuáles de estas merecen un análisis?»): `PY SKILL_DIR/scripts/cribar.py T1 T2 …`
+  sin agentes; enseña la tabla y propone qué 1-3 analizar a fondo. Recuerda que contar criterios no es un veredicto.
 - **Solo algunos inversores** («solo Graham y Buffett»): reparte solo esos entre los agentes necesarios.
 
 Si el usuario dice para qué la quiere («a 10 años», «busco dividendos»), guárdalo en `contexto_usuario` y
@@ -38,13 +49,13 @@ tenlo en cuenta en el resumen, sin cambiar los criterios de nadie.
 
 ## Fase 1 · Datos (≈2 min)
 
-1. **Ticker.** Si te dan el nombre, búscalo: `python3 SKILL_DIR/scripts/datos.py --buscar "Inditex"`.
+1. **Ticker.** Si te dan el nombre, búscalo: `PY SKILL_DIR/scripts/datos.py --buscar "Inditex"`.
    Elige la cotización principal (la de su bolsa de origen: `.MC` Madrid, `.AS` Ámsterdam, `.PA` París,
    `.DE` Fráncfort, `.MI` Milán, `.L` Londres, sin sufijo EE. UU.). Si hay duda real, pregunta.
-2. **Descarga:** `python3 SKILL_DIR/scripts/datos.py TICKER`
-   Si falla por la librería: `python3 -m pip install yfinance` y repite. Si Yahoo falla dos veces, dilo y
+2. **Descarga:** `PY SKILL_DIR/scripts/datos.py TICKER`
+   Si falla por la librería, ver «Python» arriba. Si Yahoo falla dos veces, dilo y
    sigue buscando las cifras en internet (y anota en `avisos` que no hay datos de Yahoo).
-3. **Métricas:** `python3 SKILL_DIR/scripts/metricas.py analisis/TICKER/datos.json`
+3. **Métricas:** `PY SKILL_DIR/scripts/metricas.py analisis/TICKER/datos.json`
 4. **Contraste obligatorio.** Comprueba con una segunda fuente (web de la empresa, CNMV, SEC, BME, prensa
    económica) el **precio**, el **beneficio neto** del último año y la **deuda** (o el patrimonio en un banco).
    Mira `ultimo_trimestre_en_datos` y busca si la empresa ha publicado resultados más recientes: Yahoo va
@@ -52,7 +63,7 @@ tenlo en cuenta en el resumen, sin cambiar los criterios de nadie.
    Si una cifra no coincide por más de un 5 %, investiga por qué (moneda, perímetro, alquileres) antes de seguir.
    **Si hay resultados más recientes**, escribe `analisis/TICKER/ajustes.json` (formato en `referencias/formato.md`)
    con las cifras de doce meses recalculadas y su fuente, y vuelve a ejecutar
-   `python3 SKILL_DIR/scripts/metricas.py analisis/TICKER/datos.json --ajustes analisis/TICKER/ajustes.json`.
+   `PY SKILL_DIR/scripts/metricas.py analisis/TICKER/datos.json --ajustes analisis/TICKER/ajustes.json`.
    Ejemplo: beneficio de 12 meses = año fiscal + 9 meses de este año − 9 meses del año anterior.
 5. Lee `referencias/sectores.md` si `tipo_empresa` no es `general`.
 
@@ -102,7 +113,7 @@ Cuando termine cada agente, avisa al usuario en una línea con el voto más llam
    anótalo en `gestor.correcciones`).
 2. **Escribe `analisis/TICKER/votos.json`** con el formato de `referencias/formato.md`: contraste, avisos,
    fuentes, los 13 votos y tu parte de gestor.
-3. **Ejecuta** `python3 SKILL_DIR/scripts/consejo.py analisis/TICKER`. Si da errores de formato, corrígelos.
+3. **Ejecuta** `PY SKILL_DIR/scripts/consejo.py analisis/TICKER`. Si da errores de formato, corrígelos.
    Si marca votos «REVISAR», comprueba que sus razones explican por qué se apartan de los números; si no,
    pide aclaración en las razones o anótalo en `correcciones`.
 4. **El veredicto** sale de juntar votos y argumentos, no solo de contar:
@@ -114,7 +125,7 @@ Cuando termine cada agente, avisa al usuario en una línea con el voto más llam
    explica por qué en `resumen`.
 5. **Precio orientativo:** el precio a partir del cual al menos 7 de los 13 verían margen con su método
    (usa sus `cambiaria`). Si no hay un precio razonable, `null` y explica por qué.
-6. **Informe:** `python3 SKILL_DIR/scripts/informe.py analisis/TICKER` → `analisis/TICKER/informe-inversores.pdf`.
+6. **Informe:** `PY SKILL_DIR/scripts/informe.py analisis/TICKER` → `analisis/TICKER/informe-inversores.pdf`.
 
 ## Respuesta final en el chat
 
