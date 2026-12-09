@@ -1,0 +1,109 @@
+{
+  "_nota": "Umbrales fijos, iguales para todas las empresas. Se fijan antes de ver ninguna acción y solo se cambian a propósito, nunca durante un análisis. 'aplica': todas | no_financieras (ni bancos ni aseguradoras) | bancos. Una métrica sin dato da 'sin dato', nunca 'cumple'.",
+  "parametros_valoracion": {
+    "tasa_descuento": 0.09,
+    "crecimiento_final": 0.02,
+    "anos_crecimiento_alto": 5,
+    "anos_totales": 10,
+    "crecimiento_base_min": 0.0,
+    "crecimiento_base_max": 0.20,
+    "factor_prudente": 0.5,
+    "factor_optimista": 1.5,
+    "crecimiento_optimista_max": 0.30
+  },
+  "grupos": {
+    "1": "Los clásicos del valor",
+    "2": "Los cazadores de gangas",
+    "3": "Los del crecimiento",
+    "4": "Los del riesgo y el ciclo",
+    "5": "La valoración y la palanca"
+  },
+  "inversores": [
+    {"id": "graham", "nombre": "Benjamin Graham", "grupo": 1, "estilo": "valor", "criterios": [
+      {"metrica": "per", "op": "<=", "umbral": 15, "texto": "PER de 15 como mucho", "aplica": "todas"},
+      {"metrica": "pvc", "op": "<=", "umbral": 1.5, "texto": "Precio/valor contable de 1,5 como mucho", "aplica": "todas"},
+      {"metrica": "precio_sobre_graham", "op": "<=", "umbral": 1.0, "texto": "Precio por debajo del número de Graham", "aplica": "todas"},
+      {"metrica": "beneficio_todos_los_anos", "op": "es", "umbral": true, "texto": "Beneficio todos los años", "aplica": "todas"},
+      {"metrica": "dividendo_todos_los_anos", "op": "es", "umbral": true, "texto": "Dividendo todos los años", "aplica": "todas"},
+      {"metrica": "ratio_corriente", "op": ">=", "umbral": 2.0, "texto": "Activo corriente al menos el doble del pasivo corriente", "aplica": "no_financieras"}
+    ]},
+    {"id": "buffett", "nombre": "Warren Buffett", "grupo": 1, "estilo": "valor", "criterios": [
+      {"metrica": "roe_minimo", "op": ">=", "umbral": 15, "texto": "ROE de al menos 15 % todos los años", "aplica": "no_financieras"},
+      {"metrica": "roe_minimo", "op": ">=", "umbral": 10, "texto": "ROE de al menos 10 % todos los años (banco)", "aplica": "bancos"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 2.0, "texto": "Deuda neta de 2 veces el EBITDA como mucho", "aplica": "no_financieras"},
+      {"metrica": "fcf_sobre_beneficio", "op": ">=", "umbral": 80, "texto": "La caja libre es al menos el 80 % del beneficio", "aplica": "no_financieras"},
+      {"metrica": "margen_neto", "op": ">=", "umbral": 10, "texto": "Margen neto de al menos 10 %", "aplica": "no_financieras"},
+      {"metrica": "per", "op": "<=", "umbral": 25, "texto": "Un precio que no exija perfección (PER de 25 como mucho)", "aplica": "todas"}
+    ]},
+    {"id": "munger", "nombre": "Charlie Munger", "grupo": 1, "estilo": "valor", "criterios": [
+      {"metrica": "roic_medio", "op": ">=", "umbral": 15, "texto": "ROIC medio de al menos 15 %", "aplica": "no_financieras"},
+      {"metrica": "roic_minimo", "op": ">=", "umbral": 10, "texto": "ROIC de al menos 10 % todos los años", "aplica": "no_financieras"},
+      {"metrica": "roe_medio", "op": ">=", "umbral": 12, "texto": "ROE medio de al menos 12 % (banco)", "aplica": "bancos"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 2.5, "texto": "Deuda neta de 2,5 veces el EBITDA como mucho", "aplica": "no_financieras"},
+      {"metrica": "per", "op": "<=", "umbral": 30, "texto": "Precio que no sea una locura (PER de 30 como mucho)", "aplica": "todas"}
+    ]},
+    {"id": "burry", "nombre": "Michael Burry", "grupo": 2, "estilo": "valor", "criterios": [
+      {"metrica": "fcf_yield", "op": ">=", "umbral": 10, "texto": "Rentabilidad del flujo de caja libre de al menos 10 %", "aplica": "no_financieras"},
+      {"metrica": "ev_ebit", "op": "<=", "umbral": 8, "texto": "EV/EBIT de 8 como mucho", "aplica": "no_financieras"},
+      {"metrica": "pvc", "op": "<=", "umbral": 1.0, "texto": "Precio/valor contable de 1 como mucho (banco)", "aplica": "bancos"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 2.0, "texto": "Deuda neta de 2 veces el EBITDA como mucho", "aplica": "no_financieras"},
+      {"metrica": "cambio_acciones", "op": "<=", "umbral": 0, "texto": "Recompra acciones (no aumenta su número)", "aplica": "todas"},
+      {"metrica": "caida_desde_maximo", "op": "<=", "umbral": -30, "texto": "Cae al menos un 30 % desde su máximo de 5 años", "aplica": "todas"}
+    ]},
+    {"id": "pabrai", "nombre": "Mohnish Pabrai", "grupo": 2, "estilo": "valor", "criterios": [
+      {"metrica": "precio_sobre_valor_base", "op": "<=", "umbral": 0.5, "texto": "Precio de la mitad del valor base como mucho", "aplica": "todas"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 1.0, "texto": "Deuda neta de 1 vez el EBITDA como mucho (sobrevive al peor caso)", "aplica": "no_financieras"},
+      {"metrica": "capex_sobre_ventas", "op": "<=", "umbral": 5, "texto": "Inversión de 5 % de las ventas como mucho (poco capital)", "aplica": "no_financieras"},
+      {"metrica": "insiders", "op": ">=", "umbral": 5, "texto": "Los de dentro tienen al menos el 5 % de las acciones", "aplica": "todas"}
+    ]},
+    {"id": "parames", "nombre": "Francisco García Paramés", "grupo": 2, "estilo": "valor", "criterios": [
+      {"metrica": "precio_sobre_valor_prudente", "op": "<=", "umbral": 1.0, "texto": "Precio por debajo del valor prudente", "aplica": "todas"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 1.5, "texto": "Deuda neta de 1,5 veces el EBITDA como mucho", "aplica": "no_financieras"},
+      {"metrica": "beneficio_todos_los_anos", "op": "es", "umbral": true, "texto": "Beneficio todos los años", "aplica": "todas"},
+      {"metrica": "rango_margen_explotacion", "op": "<=", "umbral": 5, "texto": "Margen de explotación estable (varía 5 puntos como mucho)", "aplica": "no_financieras"},
+      {"metrica": "per", "op": "<=", "umbral": 20, "texto": "No está de moda (PER de 20 como mucho)", "aplica": "todas"}
+    ]},
+    {"id": "lynch", "nombre": "Peter Lynch", "grupo": 3, "estilo": "crecimiento", "criterios": [
+      {"metrica": "peg", "op": "<=", "umbral": 1.0, "texto": "PEG de 1 como mucho (atractivo)", "aplica": "todas"},
+      {"metrica": "peg", "op": "<=", "umbral": 2.0, "texto": "PEG de 2 como mucho (no caro)", "aplica": "todas"},
+      {"metrica": "deuda_patrimonio", "op": "<=", "umbral": 0.8, "texto": "Deuda de 0,8 veces el patrimonio como mucho", "aplica": "no_financieras"},
+      {"metrica": "crecimiento_bpa", "op": ">=", "umbral": 10, "texto": "El beneficio por acción crece al menos un 10 % al año", "aplica": "todas"}
+    ]},
+    {"id": "fisher", "nombre": "Philip Fisher", "grupo": 3, "estilo": "crecimiento", "criterios": [
+      {"metrica": "crecimiento_ventas", "op": ">=", "umbral": 10, "texto": "Ventas que crecen al menos un 10 % al año", "aplica": "todas"},
+      {"metrica": "id_sobre_ventas", "op": ">=", "umbral": 3, "texto": "Invierte al menos el 3 % de las ventas en I+D", "aplica": "no_financieras"},
+      {"metrica": "tendencia_margen_explotacion", "op": ">=", "umbral": 0, "texto": "El margen de explotación mejora", "aplica": "no_financieras"},
+      {"metrica": "margen_explotacion", "op": ">=", "umbral": 15, "texto": "Margen de explotación de al menos 15 %", "aplica": "no_financieras"}
+    ]},
+    {"id": "wood", "nombre": "Cathie Wood", "grupo": 3, "estilo": "crecimiento", "criterios": [
+      {"metrica": "crecimiento_ventas", "op": ">=", "umbral": 15, "texto": "Ventas que crecen al menos un 15 % al año", "aplica": "todas"},
+      {"metrica": "crecimiento_ventas_trimestre", "op": ">=", "umbral": 25, "texto": "Ventas del último trimestre al menos un 25 % por encima del año anterior", "aplica": "todas"},
+      {"metrica": "tendencia_margen_bruto", "op": ">=", "umbral": 0, "texto": "El margen bruto mejora al crecer", "aplica": "no_financieras"},
+      {"metrica": "id_sobre_ventas", "op": ">=", "umbral": 10, "texto": "Invierte al menos el 10 % de las ventas en I+D", "aplica": "no_financieras"}
+    ]},
+    {"id": "druckenmiller", "nombre": "Stanley Druckenmiller", "grupo": 4, "estilo": "macro", "criterios": [
+      {"metrica": "aceleracion_ventas", "op": ">=", "umbral": 0, "texto": "Las ventas se aceleran (el último trimestre crece más que la referencia)", "aplica": "todas"},
+      {"metrica": "crecimiento_beneficio_trimestre", "op": ">=", "umbral": 0, "texto": "El beneficio del último trimestre crece frente al año anterior", "aplica": "todas"},
+      {"metrica": "sobre_media_200", "op": "es", "umbral": true, "texto": "La cotización está por encima de su media de 200 sesiones", "aplica": "todas"}
+    ]},
+    {"id": "ackman", "nombre": "Bill Ackman", "grupo": 5, "estilo": "calidad", "criterios": [
+      {"metrica": "fcf_positivo_todos_los_anos", "op": "es", "umbral": true, "texto": "Caja libre positiva todos los años", "aplica": "no_financieras"},
+      {"metrica": "margen_fcf", "op": ">=", "umbral": 15, "texto": "Margen de caja libre de al menos 15 %", "aplica": "no_financieras"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 3.0, "texto": "Deuda neta de 3 veces el EBITDA como mucho", "aplica": "no_financieras"},
+      {"metrica": "roic_medio", "op": ">=", "umbral": 12, "texto": "ROIC medio de al menos 12 %", "aplica": "no_financieras"},
+      {"metrica": "roe_medio", "op": ">=", "umbral": 12, "texto": "ROE medio de al menos 12 % (banco)", "aplica": "bancos"}
+    ]},
+    {"id": "taleb", "nombre": "Nassim Taleb", "grupo": 4, "estilo": "riesgo", "criterios": [
+      {"metrica": "caja_neta", "op": "es", "umbral": true, "texto": "Tiene más caja que deuda", "aplica": "no_financieras"},
+      {"metrica": "deuda_neta_ebitda", "op": "<=", "umbral": 1.0, "texto": "Deuda neta de 1 vez el EBITDA como mucho", "aplica": "no_financieras"},
+      {"metrica": "apalancamiento", "op": "<=", "umbral": 15, "texto": "Activo de 15 veces el patrimonio como mucho (banco)", "aplica": "bancos"},
+      {"metrica": "maxima_caida_5a", "op": ">=", "umbral": -50, "texto": "Su peor caída en 5 años no pasa del 50 %", "aplica": "todas"},
+      {"metrica": "volatilidad", "op": "<=", "umbral": 35, "texto": "Volatilidad anual de 35 % como mucho", "aplica": "todas"},
+      {"metrica": "insiders", "op": ">=", "umbral": 1, "texto": "Los que deciden se juegan su dinero (al menos 1 % de las acciones)", "aplica": "todas"}
+    ]},
+    {"id": "damodaran", "nombre": "Aswath Damodaran", "grupo": 5, "estilo": "valoracion", "criterios": [
+      {"metrica": "precio_sobre_valor_base", "op": "<=", "umbral": 1.0, "texto": "Precio por debajo del valor base", "aplica": "todas"},
+      {"metrica": "holgura_crecimiento", "op": ">=", "umbral": 0, "texto": "El crecimiento que descuenta el precio no supera al que ha tenido", "aplica": "no_financieras"}
+    ]}
+  ]
+}
