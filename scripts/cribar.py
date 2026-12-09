@@ -44,7 +44,8 @@ def fila(ruta_metricas):
     total_dato = sum(g[1] for g in por_grupo.values())
     return {
         "ticker": m["ticker"], "nombre": (m["nombre"] or "")[:28], "tipo": m["tipo_empresa"],
-        "precio": v("precio"), "moneda": m.get("moneda"), "per": v("per"), "pvc": v("pvc"),
+        "precio": v("precio"), "moneda": m.get("moneda"), "per": v("per"),
+        "per_sin_no_operativo": v("per_sin_no_operativo"), "pvc": v("pvc"),
         "roe_medio": v("roe_medio"), "deuda_neta_ebitda": v("deuda_neta_ebitda"), "fcf_yield": v("fcf_yield"),
         "crec_ventas": v("crecimiento_ventas"), "valor_base": v("valor_base"),
         "precio_sobre_valor_base": v("precio_sobre_valor_base"), "crec_implicito": v("crecimiento_implicito"),
@@ -52,6 +53,7 @@ def fila(ruta_metricas):
         "criterios": f"{total_si}/{total_dato}",
         "cuota": round(total_si / total_dato * 100) if total_dato else None,
         "ultimo_trimestre": v("ultimo_trimestre_en_datos"),
+        "avisos": " | ".join(m.get("avisos") or []),
     }
 
 
@@ -105,6 +107,12 @@ def main():
               f"{f['criterios'] + ' (' + n(f['cuota'], 0) + ' %)':>10}  {grupos}")
     for t, motivo in fallos:
         print(f"{t:<9} ERROR: {motivo}")
+    con_aviso = [f for f in filas if f["avisos"]]
+    if con_aviso:
+        print("\nAvisos (revísalos antes de fiarte de la fila):")
+        for f in con_aviso:
+            for texto in f["avisos"].split(" | "):
+                print(f"  {f['ticker']}: {texto}")
 
     if filas:
         os.makedirs(a.carpeta, exist_ok=True)

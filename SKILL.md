@@ -60,6 +60,8 @@ tenlo en cuenta en el resumen, sin cambiar los criterios de nadie.
    económica) el **precio**, el **beneficio neto** del último año y la **deuda** (o el patrimonio en un banco).
    Mira `ultimo_trimestre_en_datos` y busca si la empresa ha publicado resultados más recientes: Yahoo va
    con retraso. Si los hay, resume sus cifras clave con fecha y enlace para pasárselas a los agentes.
+   Lee los `avisos` de metricas.json: si el beneficio trae mucho resultado fuera de la explotación
+   (`per_sin_no_operativo`), confírmalo en las cuentas y, si es extraordinario, quítalo con `ajustes.json`.
    Si una cifra no coincide por más de un 5 %, investiga por qué (moneda, perímetro, alquileres) antes de seguir.
    **Si hay resultados más recientes**, escribe `analisis/TICKER/ajustes.json` (formato en `referencias/formato.md`)
    con las cifras de doce meses recalculadas y su fuente, y vuelve a ejecutar

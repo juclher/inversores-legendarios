@@ -158,6 +158,27 @@ class TestFormulas(unittest.TestCase):
         self.assertFalse(m.v("beneficio_todos_los_anos"))
 
 
+class TestNoOperativo(unittest.TestCase):
+    def test_sin_dato_no_hay_per_sin(self):
+        m, _, _ = metricas.calcular(datos_ejemplo(), CRITERIOS)
+        self.assertIsNone(m.v("per_sin_no_operativo"))
+
+    def test_plusvalia_grande(self):
+        d = datos_ejemplo()
+        for q in (d["trimestral"]["resultados"], d["anual"]["resultados"]):
+            q.pop("resultado_no_operativo", None)
+            q.pop("beneficio_antes_impuestos", None)
+            q.pop("impuestos", None)
+        r = d["anual"]["resultados"]
+        r["beneficio_antes_impuestos"] = [20.0, None, None, None]
+        r["impuestos"] = [5.0, None, None, None]          # 25 %
+        r["resultado_no_operativo"] = [8.0, None, None, None]
+        m, _, _ = metricas.calcular(d, CRITERIOS)
+        recurrente = m.v("beneficio_12m") - 8.0 * 0.75
+        self.assertAlmostEqual(m.v("per_sin_no_operativo"), m.v("capitalizacion") / recurrente, places=3)
+        self.assertTrue(any("fuera de la explotación" in a for a in d["avisos"]))
+
+
 class TestAjustes(unittest.TestCase):
     def test_ajuste_beneficio(self):
         aj = {"fuente": "prueba", "valores": {"beneficio_12m": 26.62}}

@@ -33,6 +33,7 @@ FILAS_RESULTADOS = {
     "gasto_intereses": ["Interest Expense"],
     "impuestos": ["Tax Provision"],
     "beneficio_antes_impuestos": ["Pretax Income"],
+    "resultado_no_operativo": ["Other Income Expense"],
     "tipo_impositivo": ["Tax Rate For Calcs"],
     "id": ["Research And Development"],
 }
@@ -59,7 +60,7 @@ FILAS_CAJA = {
 }
 CAMPOS_INFO = [
     "longName", "shortName", "sector", "industry", "country", "exchange", "currency",
-    "financialCurrency", "marketCap", "enterpriseValue", "sharesOutstanding",
+    "financialCurrency", "marketCap", "enterpriseValue", "sharesOutstanding", "impliedSharesOutstanding",
     "trailingPE", "forwardPE", "trailingEps", "forwardEps", "priceToBook", "bookValue",
     "dividendRate", "dividendYield", "payoutRatio", "beta", "heldPercentInsiders",
     "heldPercentInstitutions", "fiftyTwoWeekHigh", "fiftyTwoWeekLow",
@@ -214,6 +215,17 @@ def descargar(ticker, carpeta):
     except Exception:  # noqa: BLE001
         dividendos = []
 
+    # Acciones: con varias clases (GOOGL/GOOG, META, BRK-B) la ficha solo da las de la clase
+    # cotizada; las «implícitas» suman todas las clases, que es lo que cuenta para valorar.
+    acciones = info.get("sharesOutstanding")
+    implicitas = info.get("impliedSharesOutstanding")
+    if implicitas and (not acciones or implicitas > acciones * 1.05):
+        if acciones:
+            miles = lambda x: f"{x:,.0f}".replace(",", ".")  # noqa: E731
+            avisos.append(f"Varias clases de acciones: se usan {miles(implicitas)} acciones (todas las clases), "
+                          f"no las {miles(acciones)} de la clase cotizada.")
+        acciones = implicitas
+
     datos = {
         "ticker": ticker,
         "nombre": info.get("longName") or info.get("shortName") or ticker,
@@ -223,7 +235,7 @@ def descargar(ticker, carpeta):
         "moneda_cuentas_original": moneda_cuentas,
         "tipo_cambio_cuentas": fx,
         "precio": {"valor": round(precio, 4), "fecha": fecha_precio},
-        "acciones_en_circulacion": info.get("sharesOutstanding"),
+        "acciones_en_circulacion": acciones,
         "info": info,
         "anual": anual,
         "trimestral": trimestral,

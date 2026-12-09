@@ -285,6 +285,25 @@ def calcular(d, criterios, ajustes=None):
                   f"{fmt(beneficio)} / {fmt(acciones)}")
     vcpa = m.poner("vcpa", div(patrimonio, acciones), mon, "patrimonio / acciones",
                    f"{fmt(patrimonio)} / {fmt(acciones)} ({et_pat}, {f_pat})")
+    # Resultados fuera de la explotación (p. ej. revalorización de participadas): si pesan mucho,
+    # el PER queda artificialmente bajo. Se calcula un PER sin ellos, solo informativo.
+    no_op, o_no_op = doce_meses("resultado_no_operativo")
+    antes_imp, _ = doce_meses("beneficio_antes_impuestos")
+    per_sin = None
+    if (no_op is not None and antes_imp and beneficio and cap and "beneficio_12m" not in aj
+            and tipo not in ("banco", "aseguradora") and abs(no_op) > 0.2 * abs(antes_imp)):
+        impuestos, _ = doce_meses("impuestos")
+        tasa = min(max(div(impuestos, antes_imp) or 0.21, 0), 0.35)
+        recurrente = beneficio - no_op * (1 - tasa)
+        per_sin = div(cap, recurrente) if recurrente and recurrente > 0 else None
+        d.setdefault("avisos", []).append(
+            f"El {abs(no_op) / abs(antes_imp):.0%} del beneficio antes de impuestos de doce meses viene de fuera de "
+            f"la explotación ({fmt(no_op)} {mon}). PER sin esa partida: {fmt(per_sin, 1)}. "
+            "Compruébalo en las cuentas oficiales y, si es extraordinario, usa ajustes.json.")
+    m.poner("per_sin_no_operativo", per_sin, "veces",
+            "capitalización / (beneficio − resultado no operativo × (1 − tipo impositivo))",
+            f"resultado no operativo {fmt(no_op)} ({o_no_op})", "Informativo: no entra en los criterios.")
+
     per = div(precio, bpa) if bpa and bpa > 0 else None
     m.poner("per", per, "veces", "precio / BPA", f"{fmt(precio)} / {fmt(bpa)}",
             "" if per is not None or bpa is None else "Con pérdidas el PER no tiene sentido.")

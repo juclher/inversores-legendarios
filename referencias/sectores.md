@@ -30,3 +30,15 @@
   empresas, como Inditex, publican su caja o deuda neta **sin** ellos, así que las cifras no coinciden.
 - `deuda_neta` incluye alquileres (más prudente, y es la que usan los criterios). `deuda_neta_sin_arrendamientos`
   es la comparable con lo que publica la empresa. En el contraste, compara la misma definición y explica la diferencia.
+
+## Varias clases de acciones (Alphabet, Meta, Berkshire…)
+- La ficha de Yahoo da solo las acciones de la clase que cotiza con ese ticker (GOOGL son unas 5.900 M de
+  las 12.300 M de Alphabet). `datos.py` usa las acciones implícitas, que suman todas las clases, y lo avisa.
+  Sin eso la capitalización sale a la mitad y el PER parece barato.
+
+## Beneficios fuera de la explotación (revalorización de participadas, ventas de negocios)
+- Si más del 20 % del beneficio antes de impuestos de doce meses viene de fuera de la explotación,
+  `metricas.py` lo avisa y calcula `per_sin_no_operativo` (informativo). Ejemplo: Alphabet en 2026, por la
+  revalorización de sus participaciones en empresas no cotizadas.
+- No es dinero de la actividad y puede no repetirse. Confírmalo en las cuentas y, si es extraordinario,
+  ajusta `beneficio_12m` en `ajustes.json` con la fuente.
